@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CyberShield | Phishing URL Detector</title>
+  <script src="{{ url_for('static', filename='theme.js') }}"></script>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='background.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='charts.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+<svg width="0" height="0" class="defs" aria-hidden="true">
+  <defs>
+    <linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6ffd6"/><stop offset=".45" stop-color="#2ee88a"/><stop offset="1" stop-color="#065f36"/></linearGradient>
+    <linearGradient id="face" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14573a"/><stop offset="1" stop-color="#03170f"/></linearGradient>
+  </defs>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11 12 3l9 8M5 10v10h5v-6h4v6h5V10"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5M12 7v5l3 2"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7h.01"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14A8 8 0 0 1 10 4a8 8 0 1 0 10 10Z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20ZM12 10v4M12 17h.01"/></symbol>
+  <symbol id="i-danger" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 14a4 4 0 0 0 6 0l3-3a4 4 0 0 0-6-6l-1 1M14 10a4 4 0 0 0-6 0l-3 3a4 4 0 0 0 6 6l1-1"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 20V4M4 20h16M8 16v-5M13 16V7M18 16v-8"/></symbol>
+  <symbol id="shield" viewBox="0 0 100 112">
+    <path d="M50 3 95 19v34c0 28-19 46-45 56C24 99 5 81 5 53V19Z" fill="url(#face)" stroke="url(#edge)" stroke-width="6"/>
+    <path d="M50 13 85 26v27c0 21-14 36-35 45-21-9-35-24-35-45V26Z" fill="none" stroke="#2ee88a" stroke-opacity=".45" stroke-width="1.5"/>
+    <path d="M37 52v-9a13 13 0 0 1 26 0v9" fill="none" stroke="url(#edge)" stroke-width="6"/>
+    <rect x="31" y="50" width="38" height="29" rx="5" fill="url(#edge)"/>
+    <circle cx="50" cy="62" r="4.5" fill="#03170f"/><rect x="48" y="63" width="4" height="9" fill="#03170f"/>
+  </symbol>
+</svg>
+<canvas id="bg" aria-hidden="true"></canvas>
+
+<aside class="side">
+  <a class="brand" href="#dashboard"><svg class="brand-icon"><use href="#shield"/></svg><span>Cyber<b>Shield</b></span></a>
+  <nav>
+    <small>Overview</small>
+    <a href="#dashboard" data-view="dashboard"><svg class="ic" aria-hidden="true"><use href="#i-home"/></svg>Dashboard</a>
+    <a href="#analytics" data-view="analytics"><svg class="ic" aria-hidden="true"><use href="#i-chart"/></svg>Analytics</a>
+    <small>Tools</small>
+    <a href="#batch" data-view="batch"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg>Batch Scan</a>
+    <a href="#history" data-view="history"><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg>Scan History</a>
+    <small>System</small>
+    <a href="#about" data-view="about"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg>About</a>
+    <a href="#settings" data-view="settings"><svg class="ic" aria-hidden="true"><use href="#i-settings"/></svg>Settings</a>
+  </nav>
+  <div class="hacker" aria-hidden="true">
+    <svg viewBox="0 0 200 190">
+      <path d="M100 8C62 12 52 52 55 82 30 98 18 132 14 176h172c-4-44-16-78-41-94 3-30-7-70-45-74Z" fill="url(#face)" stroke="#2ee88a" stroke-opacity=".5" stroke-width="2"/>
+      <path d="M100 30c-24 3-31 27-28 48 4 22 17 34 28 34s24-12 28-34c3-21-4-45-28-48Z" fill="#010805"/>
+      <path d="m80 70 15 5-13 3ZM120 70l-15 5 13 3Z" fill="#5dffab"/>
+      <path d="M48 120h104l10 56H38Z" fill="#071d14" stroke="#2ee88a" stroke-width="2"/>
+      <circle cx="100" cy="147" r="8" fill="#2ee88a" fill-opacity=".7"/>
+      <path d="M16 177h168l8 9H8Z" fill="#0d3a27"/>
+    </svg>
+    <p>Think Before You Click</p>
+  </div>
+</aside>
+
+<div class="page">
+  <header class="top">
+    <p><svg class="mini"><use href="#shield"/></svg> Stay Safe. Stay Secure. <i></i> <b>CyberShield</b></p>
+    <div class="tools">
+      <input type="search" id="search" placeholder="Search scanned URLs&hellip;" aria-label="Search scanned URLs">
+      <a class="ghost" id="alerts" href="#history" title="High and critical scans"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg> <b id="alert-count">0</b></a>
+      <button type="button" class="ghost" id="refresh">Refresh</button>
+    <button type="button" class="ghost" id="theme" aria-label="Switch light or dark theme"><svg class="ic sun" aria-hidden="true"><use href="#i-sun"/></svg><svg class="ic moon" aria-hidden="true"><use href="#i-moon"/></svg></button>
+    </div>
+  </header>
+
+  <main>
+    <section data-panel="dashboard">
+      <div class="hero">
+        <div>
+          <h1>Detect <em>Phishing</em> URLs<br>and Browse with <em>Confidence</em></h1>
+          <p>Enter a URL below to check it for phishing warning signs.</p>
+        </div>
+        <div class="shield3d" aria-hidden="true"><div class="ring"></div><svg><use href="#shield"/></svg></div>
+      </div>
+
+      <div class="stats">
+        <button type="button" class="card stat total" data-filter=""><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-link"/></svg></span><span><strong id="s-total">0</strong>URLs scanned</span></button>
+        <button type="button" class="card stat low" data-filter="low"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-check"/></svg></span><span><strong id="s-low">0</strong>Low risk</span></button>
+        <button type="button" class="card stat medium" data-filter="medium"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg></span><span><strong id="s-medium">0</strong>Medium risk</span></button>
+        <button type="button" class="card stat high" data-filter="high"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-warn"/></svg></span><span><strong id="s-high">0</strong>High risk</span></button>
+        <button type="button" class="card stat critical" data-filter="critical"><span class="badge"><svg class="ic" aria-hidden="true"><use href="#i-danger"/></svg></span><span><strong id="s-critical">0</strong>Critical</span></button>
+      </div>
+
+      <div class="columns">
+        <div class="main-col">
+          <form id="scan-form" novalidate>
+            <label for="url" class="sr">Web address</label>
+            <input id="url" type="text" inputmode="url" autocomplete="off" spellcheck="false" maxlength="2048" placeholder="Enter URL (e.g. https://example.com)">
+            <button type="submit" id="scan-btn" class="primary"><svg class="ic" aria-hidden="true"><use href="#i-search"/></svg><span id="scan-label">Scan URL</span></button>
+          </form>
+          <p id="error" class="error" role="alert"></p>
+
+          <div id="scanning" class="card scanning" role="status" hidden>
+            <div class="radar" aria-hidden="true"></div>
+            <div><strong>Scanning URL&hellip;</strong><p id="scanning-url"></p><div class="bar" aria-hidden="true"></div></div>
+          </div>
+
+          <div id="result" class="card alert" hidden aria-live="polite">
+            <div class="warn" aria-hidden="true"><span id="icon">!</span></div>
+            <div>
+              <h2 id="headline"></h2>
+              <p id="advice"></p>
+              <p class="pill">Risk Score: <span id="score">0</span> / 100</p>
+            </div>
+            <dl>
+              <dt>URL Analysed</dt><dd id="analysed" class="tone"></dd>
+              <dt>Risk level</dt><dd id="verdict" class="tone"></dd>
+              <dt>Main reason</dt><dd id="reason"></dd>
+              <dt>Machine learning</dt><dd id="ml"></dd>
+            </dl>
+            <ul id="indicators" class="indicators"></ul>
+            <div class="actions">
+              <a class="ghost" id="pdf" download>Download PDF report</a>
+              <button type="button" class="ghost" id="check">Check DNS, SSL and domain age</button>
+            </div>
+            <p class="note">The network check contacts DNS, a registry service and the site's server. It never opens the web page.</p>
+            <dl id="network" class="network" hidden></dl>
+            <details>
+              <summary>Full analysis</summary>
+              <p>Real domain: <code id="domain"></code></p>
+              <ul id="findings"></ul>
+            </details>
+          </div>
+          <p class="examples">Try:
+            <button type="button" class="ghost" data-url="https://google.com">normal link</button>
+            <button type="button" class="ghost" data-url="http://paypa1-secure-login.example.xyz/verify">fake login</button>
+            <button type="button" class="ghost" data-url="http://192.0.2.10/sbi/kyc-update.apk">risky download</button>
+          </p>
+        </div>
+
+        <div class="side-col">
+        <div class="card protect">
+          <h2><svg class="mini"><use href="#shield"/></svg> Stay Protected</h2>
+          <ul><li>Check suspicious links</li><li>Avoid data theft</li><li>Browse safely online</li></ul>
+        </div>
+        <div class="card chart"><h2>Average Risk</h2><div id="gauge" class="plot"></div></div>
+        </div>
+      </div>
+    </section>
+
+
+    <div class="board" data-panel="dashboard">
+        <article class="card wide"><div class="head"><h2>Threat Activity Timeline</h2><select id="range" aria-label="Time range"><option value="7">Last 7 days</option><option value="30">Last 30 days</option></select></div><div id="timeline" class="plot"></div></article>
+        <article class="card "><div class="head"><h2>Risk Distribution</h2></div><div id="pie" class="plot"></div></article>
+        <article class="card "><div class="head"><h2>Recent Threats</h2><a class="ghost" href="#history">View all</a></div><div id="threats" class="plot"></div></article>
+    </div>
+
+    <div class="board" data-panel="analytics" hidden>
+        <article class="card wide"><div class="head"><h2>Daily Scans by Risk</h2></div><div id="bars" class="plot"></div></article>
+        <article class="card "><div class="head"><h2>Monthly Scans</h2></div><div id="monthly" class="plot"></div></article>
+        <article class="card "><div class="head"><h2>Top Indicators</h2></div><div id="top" class="plot"></div></article>
+        <article class="card wide"><div class="head"><h2>Scan Heat Map (day and time)</h2></div><div id="heat" class="plot"></div></article>
+    </div>
+
+    <section class="card" data-panel="batch" hidden>
+      <h1>Batch <em>Scan</em></h1>
+      <p class="note">Upload a CSV with a column named <code>url</code>, or one URL per line. Up to 100 URLs.</p>
+      <div class="actions"><input type="file" id="file" accept=".csv,text/csv" aria-label="CSV file">
+        <button type="button" class="primary" id="batch-btn">Scan file</button></div>
+      <p id="batch-msg" class="error" role="alert"></p>
+      <div class="scroll"><table><thead><tr><th>URL</th><th>Score</th><th>Result</th></tr></thead><tbody id="batch-body"></tbody></table></div>
+    </section>
+
+    <section class="card history" data-panel="dashboard history">
+      <div class="head"><h2><svg class="ic" aria-hidden="true"><use href="#i-history"/></svg> Scan History</h2><a class="ghost" id="view-all" href="#history">View All &#8594;</a></div>
+      <div class="tabs"><button type="button" class="tab" data-filter="">All <b id="t-total">0</b></button><button type="button" class="tab" data-filter="critical">Critical <b id="t-critical">0</b></button><button type="button" class="tab" data-filter="high">High <b id="t-high">0</b></button><button type="button" class="tab" data-filter="medium">Medium <b id="t-medium">0</b></button><button type="button" class="tab" data-filter="low">Low <b id="t-low">0</b></button><a class="ghost" href="/api/export.csv" download>Export CSV</a></div>
+      <div class="scroll"><table>
+        <thead><tr><th>#</th><th>URL</th><th>Result</th><th>Risk Score</th><th>Time</th><th>Actions</th></tr></thead>
+        <tbody id="history-body"></tbody>
+      </table></div>
+    </section>
+
+    <section data-panel="about" hidden>
+      <h1>About <em>CyberShield</em></h1>
+      <div class="grid">
+        <article class="card"><h2>Rule engine</h2><p>Checks look-alike names, IP hosts, hidden redirects, risky endings and more. Its points give the risk level: Low, Medium, High or Critical.</p></article>
+        <article class="card"><h2>Machine learning</h2><p>A Random Forest model, once trained, gives a second opinion from features of the URL.</p></article>
+        <article class="card"><h2>Privacy and limits</h2><p>Links are never opened. A low score does not guarantee safety. This is an educational tool.</p></article>
+      </div>
+    </section>
+
+    <section class="card settings" data-panel="settings" hidden>
+      <h1>Settings</h1>
+      <label><input type="checkbox" id="motion" checked> Animated 3D background</label>
+      <label><input type="checkbox" id="matrix"> Matrix code rain</label>
+      <button type="button" class="ghost" id="clear">Clear scan history</button>
+    </section>
+  </main>
+</div>
+</body>
+</html>
