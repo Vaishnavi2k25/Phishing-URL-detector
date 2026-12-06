@@ -168,6 +168,6 @@ def create_app(db_path=None, model_path=MODEL_PATH):
 
     return app
 
-app = create_app(dp_path="/tmp/scans.db")
+app = create_app(db_path="/tmp/scans.db")
 if __name__ == "__main__":
     app.run(host="127.0.0.1", port=5000)
